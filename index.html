@@ -22,7 +22,7 @@
   --sand: #ede4d3;       /* logo base band */
   --surface: #fbf8f3;
   --ink: #2e2420;        /* warm brown-black */
-  --muted: #7b6e62;
+  --muted: #685c51;
   --line: #ddd2c3;
   --accent: #8a4e3c;     /* chestnut, from the logo's brown */
   --accent-ink: #fbf8f3;
@@ -46,16 +46,16 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 .brand h1 { margin: 0; line-height: 0; display: grid; justify-items: center; gap: 12px; }
 .brand .mark { width: 148px; height: auto; }
 .brand .word { width: 74px; height: auto; }
-.brand p { margin: 0; color: var(--muted); font-size: 11.5px; letter-spacing: 0.22em; }
+.brand p { margin: 0; color: var(--muted); font-size: 13px; letter-spacing: 0.06em; }
 
-.intro h2 { font-family: var(--font-display); font-weight: 400; font-size: 24px; margin: 0 0 6px; text-wrap: balance; }
+.intro h2 { font-family: var(--font-display); font-weight: 500; font-size: 27px; margin: 0 0 6px; text-wrap: balance; }
 .intro p { margin: 0; color: var(--muted); }
 
 form { display: grid; gap: 28px; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .step { display: grid; gap: 18px; padding-top: 22px; border-top: 1px solid var(--line); }
 .step-head { display: flex; align-items: baseline; gap: 10px; }
-.step-num { font-family: var(--font-display); color: var(--accent); font-size: 15px; font-variant-numeric: tabular-nums; }
+.step-num { font-family: var(--font-body); font-weight: 600; color: var(--accent); font-size: 15px; font-variant-numeric: tabular-nums; }
 .step-head h3 { font-family: var(--font-display); font-weight: 500; font-size: 19px; margin: 0; }
 
 .field { display: grid; gap: 8px; min-width: 0; }
@@ -72,27 +72,36 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .mode .card { display: grid; gap: 4px; height: 100%; padding: 16px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
 .mode .card b { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
 .mode .card span { color: var(--muted); font-size: 13px; line-height: 1.45; }
-.mode .card em { font-style: normal; font-size: 12px; color: var(--accent); margin-top: 4px; }
+.mode .card em { font-style: normal; font-size: 13.5px; font-weight: 600; color: var(--accent); margin-top: 4px; }
 .mode input:checked + .card { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 0.5px var(--accent); }
 .mode input:focus-visible + .card { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* promo price sheet */
-.promo { background: var(--sand); border-radius: var(--r); padding: 16px; display: grid; gap: 10px; }
-.promo h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--accent); letter-spacing: 0.02em; }
+.promo { background: var(--sand); border-radius: var(--r); padding: 0 16px; }
+.promo summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 0; cursor: pointer; list-style: none; }
+.promo summary::-webkit-details-marker { display: none; }
+.promo summary b { font-size: 15px; font-weight: 600; color: var(--accent); }
+.promo summary span { display: block; font-size: 13.5px; color: var(--muted); }
+.promo summary i { font-style: normal; font-size: 14px; color: var(--accent); white-space: nowrap; }
+.promo summary i::after { content: " ▾"; }
+.promo[open] summary i::after { content: " ▴"; }
+.promo summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.promo .promo-body { display: grid; gap: 10px; padding: 2px 0 16px; }
+.menu-item .lead { margin: 0; font-size: 14.5px; }
 .prices { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .prices th { text-align: left; font-weight: 400; padding: 5px 0; }
 .prices td { text-align: right; padding: 5px 0; white-space: nowrap; }
 .prices td s { color: var(--muted); margin-right: 6px; }
 .prices td b { font-weight: 600; }
 .prices tr + tr th, .prices tr + tr td { border-top: 1px solid var(--line); }
-.promo small { color: var(--muted); font-size: 12.5px; }
+.promo small { color: var(--muted); font-size: 13.5px; }
 
 /* chips */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { position: relative; cursor: pointer; }
 .chip input { position: absolute; opacity: 0; pointer-events: none; }
-.chip span { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px; }
-.chip span small { color: var(--muted); font-size: 12px; }
+.chip span { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px; }
+.chip span small { color: var(--muted); font-size: 13px; }
 .chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chip input:checked + span small { color: inherit; opacity: 0.8; }
 .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -110,7 +119,7 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); 
 .stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .stepper .who { font-size: 14px; }
 .stepper .ctl { display: flex; align-items: center; gap: 4px; }
-.stepper button { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+.stepper button { width: 44px; height: 44px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
 .stepper button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .stepper output { min-width: 26px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
 
@@ -131,7 +140,7 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); 
 .lines .deposit span:last-child { color: var(--accent); font-weight: 600; }
 .lines .split { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 2px; }
 .lines .balance span:last-child { font-weight: 600; }
-.estimate .note { margin: 0; font-size: 12.5px; color: var(--muted); }
+.estimate .note { margin: 0; font-size: 13.5px; color: var(--muted); }
 
 .submit { width: 100%; min-height: 54px; border: 0; border-radius: var(--r); background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .submit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -152,7 +161,7 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); 
 .pay .amt { font-family: var(--font-display); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pay .acct { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 15px; }
 .pay .acct code { font-family: inherit; font-weight: 600; user-select: all; }
-.btn-line { min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+.btn-line { min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
 .btn-line:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .kakao { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--r); background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; }
 .kakao:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -176,7 +185,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .photo-slot { display: none !important; }
 
 /* about */
-.eyebrow { font-size: 12px; letter-spacing: 0.18em; color: var(--accent); margin: 0; }
+.eyebrow { font-size: 13px; letter-spacing: 0.08em; color: var(--accent); margin: 0; }
 .lede h2 { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1.3; margin: 6px 0 12px; text-wrap: balance; }
 .lede p { margin: 0 0 10px; max-width: 34em; }
 .photo-slot { aspect-ratio: 4 / 3; max-width: 100%; border: 1px dashed var(--line); border-radius: var(--r); background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; text-align: center; padding: 12px; }
@@ -196,17 +205,17 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .story .closing { font-family: var(--font-display); font-size: 19px; line-height: 1.6; color: var(--accent); padding-top: 8px; }
 
 .event { border: 1px solid var(--persimmon); border-radius: var(--r); padding: 16px; display: grid; gap: 6px; background: var(--surface); }
-.event-tag { margin: 0; font-size: 11.5px; letter-spacing: 0.16em; color: var(--accent); }
+.event-tag { margin: 0; font-size: 13px; letter-spacing: 0.08em; color: var(--accent); }
 .event h4 { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 600; }
 .event p { margin: 0; font-size: 14px; }
 .event b { font-weight: 600; }
-.event small { color: var(--muted); font-size: 12.5px; }
+.event small { color: var(--muted); font-size: 13.5px; }
 
 .incl { margin: 0; display: grid; gap: 6px; font-size: 14px; padding-top: 4px; }
-.incl div { display: grid; grid-template-columns: 52px 1fr; gap: 8px; }
+.incl div { display: grid; grid-template-columns: 64px 1fr; gap: 8px; }
 .incl dt { color: var(--muted); }
 .incl dd { margin: 0; min-width: 0; }
-.more { justify-self: start; color: var(--accent); font-size: 13.5px; text-underline-offset: 3px; }
+.more, .map-link { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 14.5px; text-underline-offset: 3px; }
 .menu-list { gap: 30px; }
 .menu-item + .menu-item { padding-top: 26px; border-top: 1px solid var(--line); }
 
@@ -218,7 +227,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .pay-sum div span:last-child { font-weight: 600; }
 
 /* menu */
-.sec-title { font-family: var(--font-display); font-weight: 600; font-size: 20px; margin: 0; }
+.sec-title { font-family: var(--font-display); font-weight: 600; font-size: 25px; margin: 0; }
 .sec-sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .menu-list { display: grid; gap: 22px; }
 .menu-item { display: grid; gap: 10px; }
@@ -235,7 +244,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 /* contact */
 .addr { font-size: 16px; font-weight: 500; margin: 0; }
 .map { position: relative; aspect-ratio: 4 / 3; max-width: 100%; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--sand); }
-.map-link { justify-self: start; color: var(--accent); font-size: 13.5px; text-underline-offset: 3px; }
 .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: saturate(0.75) sepia(0.08); }
 .map-fallback { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; color: var(--muted); font-size: 13px; }
 .navi { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
@@ -251,9 +259,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hours div { display: flex; justify-content: space-between; gap: 12px; }
 .hours div span:first-child { color: var(--muted); }
 
-footer { color: var(--muted); font-size: 12.5px; text-align: center; display: grid; gap: 8px; }
-footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 14px; }
-footer nav a { color: var(--ink); text-decoration: none; font-size: 13px; }
+footer { color: var(--muted); font-size: 13.5px; text-align: center; display: grid; gap: 8px; }
+footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 6px; }
+footer nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--ink); text-decoration: none; font-size: 14px; }
 footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 380px) { .modes, .row2 { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -278,7 +286,7 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
   <section class="panel" id="p-about">
     <div class="lede">
       <p class="eyebrow">용인 동백 프라이빗 상차림 스튜디오</p>
-      <h2>백일도, 돌도<br>몸만 오셔서 편하게</h2>
+      <h2>백일상부터 팔순상까지<br>몸만 오셔서 편하게</h2>
     </div>
     <img class="about-photo" src="images/about.jpg" alt="오하반 백일상 상차림. 백(百) 글자를 새긴 백설기와 오방색 복주머니, 멜론이 올라간 상" width="1200" height="742">
     <div class="story">
@@ -290,8 +298,8 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
       <p class="closing">엄마의 수고는 덜고,<br>우리 아기의 예쁜 순간은 오래 남도록.</p>
     </div>
     <ul class="points">
-      <li><b>정성껏 차린 상차림</b><span>8폭 주문제작 병풍과 작가 도자기 그릇, 실물 떡 3종과 제철 생과일로 상을 차려요. 떡과 과일은 촬영용 소품으로, 따로 드리지 않습니다.</span></li>
-      <li><b>아기 한복 준비</b><span>원하시는 한복을 골라 입히시면 됩니다.</span></li>
+      <li><b>정성껏 차린 상차림</b><span>8폭 주문제작 병풍과 작가 도자기 그릇, 실물 떡 3종과 제철 생과일로 한 상을 정성껏 차려 둡니다.</span></li>
+      <li><b>아기 한복 준비</b><span>한복과 매듭띠, 복건·조바위 같은 소품까지 준비돼 있어요. 마음에 드는 한복을 골라 입히시면 됩니다.</span></li>
       <li><b>준비도, 정리도 없이</b><span>엄마가 따로 준비하실 것도, 촬영 후 정리하실 것도 없어요.</span></li>
       <li><b>가족촬영 추가금 없음</b><span>아기 단독 사진과 함께 가족사진도 남겨 드립니다.</span></li>
       <li><b>백일부터 팔순까지, 출장 상차림도</b><span>백일상, 돌상, 환갑·칠순·팔순상을 준비하고, 백일상·돌상은 원하시는 잔치 장소로 출장도 갑니다.</span></li>
@@ -316,12 +324,13 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
       <article class="menu-item">
         <div class="photo-slot">백일상 사진 자리</div>
         <h4>백일상</h4>
+        <p class="lead">한복부터 소품까지 모두 준비돼 있어요. 몸만 오셔서 아기 단독 사진과 가족사진을 함께 남기세요.</p>
         <div class="opt">
           <div><span>고급 생화 분재</span><span><s>40만</s><b>32만원</b></span></div>
           <div><span>달항아리 프리미엄 조화</span><span><s>35만</s><b>28만원</b></span></div>
         </div>
         <dl class="incl">
-          <div><dt>포함</dt><dd>상차림, 아기 한복, 아기 단독 + 가족 사진 촬영, 원본 제공, 보정본 7장</dd></div>
+          <div><dt>포함</dt><dd>상차림, 아기 한복, 아기 단독 + 가족 사진 촬영, 원본 제공 + 보정본 7장</dd></div>
           <div><dt>의상</dt><dd>백일 한복, 금장식 고급 매듭띠, 복건·조바위·갓·헤어밴드·보넷</dd></div>
         </dl>
         <a class="more" href="https://pf.kakao.com/_FKgnj/113766022" target="_blank" rel="noopener">백일상 상세 사진 보기</a>
@@ -329,12 +338,13 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
       <article class="menu-item">
         <div class="photo-slot">돌상 사진 자리</div>
         <h4>돌상</h4>
+        <p class="lead">원삼 한복과 11종 돌잡이까지, 돌잔치 사진에 필요한 건 모두 갖춰 두었어요.</p>
         <div class="opt">
           <div><span>고급 생화 분재</span><span><s>48만</s><b>38만원</b></span></div>
           <div><span>달항아리 프리미엄 조화</span><span><s>42만</s><b>33만원</b></span></div>
         </div>
         <dl class="incl">
-          <div><dt>포함</dt><dd>상차림, 아기 한복, 돌잡이, 아기 단독 + 가족 사진 촬영, 원본 제공, 보정본 10장</dd></div>
+          <div><dt>포함</dt><dd>상차림, 아기 한복, 돌잡이, 아기 단독 + 가족 사진 촬영, 원본 제공 + 보정본 10장</dd></div>
           <div><dt>의상</dt><dd>프리미엄 원삼 한복, 금장식 매듭띠·돌띠, 복건·갓·조바위·헤어밴드</dd></div>
           <div><dt>돌잡이</dt><dd>11종 구성</dd></div>
           <div><dt>혜택</dt><dd>인스타 팔로워·당근 단골이시면 캐주얼 수트 또는 드레스 무료 대여 및 촬영</dd></div>
@@ -344,12 +354,13 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
       <article class="menu-item">
         <div class="photo-slot">환갑·칠순·팔순상 사진 자리</div>
         <h4>환갑 · 칠순 · 팔순상</h4>
+        <p class="lead">부모님 잔칫날, 온 가족이 한 상 앞에 모여 사진을 남기세요. 성인 다섯 분까지 보정해 드려요.</p>
         <div class="opt">
           <div><span>고급 생화 분재</span><span><s>40만</s><b>32만원</b></span></div>
           <div><span>달항아리 프리미엄 조화</span><span><s>35만</s><b>28만원</b></span></div>
         </div>
         <dl class="incl">
-          <div><dt>포함</dt><dd>상차림, 가족 사진 촬영, 원본 제공, 보정본 7장 (성인 5명까지 보정 포함)</dd></div>
+          <div><dt>포함</dt><dd>상차림, 가족 사진 촬영, 원본 제공 + 보정본 7장 (성인 5명까지 보정 포함)</dd></div>
         </dl>
         <a class="more" href="http://pf.kakao.com/_FKgnj/113767115" target="_blank" rel="noopener">환갑·칠순·팔순상 상세 사진 보기</a>
       </article>
@@ -360,12 +371,6 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
       <p>예약은 카카오톡 상담 후 예약 링크로 주문서를 작성하시고, 예약금 15만원 입금까지 마치시면 확정됩니다.</p>
     </div>
     <div class="btn-row"><a class="btn ghost" href="https://pf.kakao.com/_FKgnj/chat" target="_blank" rel="noopener">원하시는 날짜 카카오톡으로 문의하기</a></div>
-    <div class="event">
-        <p class="event-tag">예약 고객님 한정</p>
-        <h4>친구 추천 이벤트</h4>
-        <p>예약하신 고객님의 추천으로 지인분이 예약 후 촬영하시면, <b>1건당 1만원을 캐시백</b>해 드립니다. 추천받아 촬영하신 친구분께는 <b>스타벅스 커피 쿠폰</b>을 드려요.</p>
-        <small>캐시백과 커피 쿠폰은 추천 친구의 촬영이 끝난 뒤 건수를 정산해 드립니다.</small>
-      </div>
 
     <div>
       <h2 class="sec-title">출장 상차림</h2>
@@ -377,9 +382,20 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
         <div><span>출장 상차림</span><span><s>59만</s><b>48만원</b></span></div>
         <div><span>촬영 추가</span><span><s>20만</s><b>12만원</b></span></div>
       </div>
-      <p class="desc">8폭 주문제작 병풍, 작가 도자기 그릇, 달항아리 실크 조화 또는 생화 분재, 아기 한복이 포함되고, 돌상은 돌잡이 세트도 함께 준비합니다. 떡 3종과 제철 과일은 저희 오하반이 준비해드리며 행사 후 제공해드립니다.</p>
-      <p class="desc">촬영 추가 시 아기 단독 사진과 가족사진을 찍고 원본과 보정본 10장을 드립니다. (돌상은 돌잡이 사진 포함) 예약금은 25만원입니다.</p>
+      <p class="lead">잔치 장소로 찾아가 상을 차려 드려요. 백일상과 돌상 모두 같은 금액입니다.</p>
+      <dl class="incl">
+        <div><dt>포함</dt><dd>8폭 주문제작 병풍, 작가 도자기 그릇, 달항아리 실크 조화 또는 생화 분재, 아기 한복 (돌상은 돌잡이 세트 포함)</dd></div>
+        <div><dt>떡·과일</dt><dd>떡 3종과 제철 과일을 오하반이 준비하고, 행사가 끝나면 그대로 드려요</dd></div>
+        <div><dt>촬영 추가</dt><dd>아기 단독 + 가족 사진 촬영, 원본 제공 + 보정본 10장 (돌상은 돌잡이 사진 포함)</dd></div>
+        <div><dt>예약금</dt><dd>25만원</dd></div>
+      </dl>
     </article>
+    <div class="event">
+        <p class="event-tag">예약 고객님 한정</p>
+        <h4>친구 추천 이벤트</h4>
+        <p>예약하신 고객님의 추천으로 지인분이 예약 후 촬영하시면, <b>1건당 1만원을 캐시백</b>해 드립니다. 추천받아 촬영하신 친구분께는 <b>스타벅스 커피 쿠폰</b>을 드려요.</p>
+        <small>캐시백과 커피 쿠폰은 추천 친구의 촬영이 끝난 뒤 건수를 정산해 드립니다.</small>
+      </div>
     <div class="btn-row"><a class="btn primary" href="#reserve">예약 신청하기</a></div>
   </section>
 
@@ -399,8 +415,9 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
           <span class="card"><b>출장 상차림</b><span>잔치 장소로 찾아가 상차림 세팅</span><em>예약금 25만원</em></span></label>
       </fieldset>
 
-      <div class="promo" data-only="visit">
-        <h4>얼리버드 예약 할인 20%</h4>
+      <details class="promo" data-only="visit">
+        <summary><span><b>얼리버드 예약 할인 20% 적용 중</b><span>2027년 1월 31일 예약분까지</span></span><i>가격표</i></summary>
+        <div class="promo-body">
         <table class="prices">
           <tr><th>생화 분재 백일상</th><td><s>40만</s><b>32만원</b></td></tr>
           <tr><th>달항아리 조화 백일상</th><td><s>35만</s><b>28만원</b></td></tr>
@@ -410,15 +427,18 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
           <tr><th>달항아리 조화 환갑·칠순·팔순상</th><td><s>35만</s><b>28만원</b></td></tr>
         </table>
         <small>2026년 11월 1일 ~ 2027년 1월 31일에 예약을 마치시면 촬영일과 관계없이 할인가가 적용됩니다. 홍보 사진 사용에 동의하시면 1만원을 추가로 할인해 드립니다. 가족촬영은 추가금 없이 함께 진행합니다.</small>
-      </div>
-      <div class="promo" data-only="outing" hidden>
-        <h4>얼리버드 예약 할인</h4>
+        </div>
+      </details>
+      <details class="promo" data-only="outing" hidden>
+        <summary><span><b>얼리버드 예약 할인 적용 중</b><span>2027년 1월 31일 예약분까지</span></span><i>가격표</i></summary>
+        <div class="promo-body">
         <table class="prices">
           <tr><th>출장 상차림</th><td><s>59만</s><b>48만원</b></td></tr>
           <tr><th>촬영 추가</th><td><s>20만</s><b>12만원</b></td></tr>
         </table>
         <small>2026년 11월 1일 ~ 2027년 1월 31일에 예약을 마치시면 촬영일과 관계없이 할인가가 적용됩니다. 8폭 주문제작 병풍, 작가 도자기 그릇, 아기 한복 포함. 돌상은 돌잡이 세트도 준비합니다. 떡 3종과 제철 과일은 저희 오하반이 준비해드리며 행사 후 제공해드립니다.</small>
-      </div>
+        </div>
+      </details>
 
       <fieldset class="step">
         <div class="step-head"><span class="step-num">1</span><h3>상차림</h3></div>
@@ -590,7 +610,7 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
         <p class="note">최종 금액은 예약 확정 시 안내드립니다.</p>
       </div>
 
-      <p class="formerr" id="formErr" hidden></p>
+      <p class="formerr" id="formErr" role="alert" hidden></p>
       <button class="submit" id="submitBtn" type="submit">예약 신청하기</button>
     </form>
   </section>
@@ -886,7 +906,7 @@ $("#bk").addEventListener("submit", async ev => {
   ev.preventDefault();
   const err = $("#formErr"); err.hidden = true;
   const bad = validate();
-  if (bad) { err.textContent = "빠진 항목이 있어요. 빨간색으로 표시된 곳을 확인해 주세요."; err.hidden = false; bad.scrollIntoView({ block: "center" }); return; }
+  if (bad) { err.textContent = "빠진 항목이 있어요. 빨간색으로 표시된 곳을 확인해 주세요."; err.hidden = false; bad.scrollIntoView({ block: "center" }); const fi = bad.querySelector("input, textarea"); if (fi) fi.focus({ preventScroll: true }); return; }
   const d = collect();
   if (!connected(d.mode) || !LIVE) { showDone(d, true); return; }
   const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "보내는 중…";
