@@ -220,6 +220,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .menu-item + .menu-item { padding-top: 26px; border-top: 1px solid var(--line); }
 
 .about-photo { display: block; width: 100%; height: auto; border-radius: var(--r); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 2px 0 4px; }
+.pair figure { margin: 0; display: grid; gap: 6px; }
+.pair a { display: block; border-radius: var(--r); }
+.pair a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pair img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r); background: var(--sand); }
+.pair figcaption { font-size: 13.5px; color: var(--muted); text-align: center; }
 
 .pay-sum { display: grid; gap: 4px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; font-variant-numeric: tabular-nums; }
 .pay-sum div { display: flex; justify-content: space-between; gap: 12px; }
@@ -322,8 +328,11 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
     </div>
     <div class="menu-list">
       <article class="menu-item">
-        <div class="photo-slot">백일상 사진 자리</div>
         <h4>백일상</h4>
+        <div class="pair">
+          <figure><a href="images/menu-baekil-bonsai-full.jpg" target="_blank" rel="noopener"><img src="images/menu-baekil-bonsai.jpg" alt="고급 생화 분재로 차린 백일상" width="720" height="480" loading="lazy"></a><figcaption>고급 생화 분재</figcaption></figure>
+          <figure><a href="images/menu-baekil-jar-full.jpg" target="_blank" rel="noopener"><img src="images/menu-baekil-jar.jpg" alt="달항아리 프리미엄 조화로 차린 백일상" width="720" height="480" loading="lazy"></a><figcaption>달항아리 프리미엄 조화</figcaption></figure>
+        </div>
         <p class="lead">한복부터 소품까지 모두 준비돼 있어요. 몸만 오셔서 아기 단독 사진과 가족사진을 함께 남기세요.</p>
         <div class="opt">
           <div><span>고급 생화 분재</span><span><s>40만</s><b>32만원</b></span></div>
@@ -336,8 +345,11 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
         <a class="more" href="https://pf.kakao.com/_FKgnj/113766022" target="_blank" rel="noopener">백일상 상세 사진 보기</a>
       </article>
       <article class="menu-item">
-        <div class="photo-slot">돌상 사진 자리</div>
         <h4>돌상</h4>
+        <div class="pair">
+          <figure><a href="images/menu-dol-bonsai-full.jpg" target="_blank" rel="noopener"><img src="images/menu-dol-bonsai.jpg" alt="고급 생화 분재로 차린 돌상" width="720" height="480" loading="lazy"></a><figcaption>고급 생화 분재</figcaption></figure>
+          <figure><a href="images/menu-dol-jar-full.jpg" target="_blank" rel="noopener"><img src="images/menu-dol-jar.jpg" alt="달항아리 프리미엄 조화로 차린 돌상" width="720" height="480" loading="lazy"></a><figcaption>달항아리 프리미엄 조화</figcaption></figure>
+        </div>
         <p class="lead">원삼 한복과 11종 돌잡이까지, 돌잔치 사진에 필요한 건 모두 갖춰 두었어요.</p>
         <div class="opt">
           <div><span>고급 생화 분재</span><span><s>48만</s><b>38만원</b></span></div>
@@ -352,8 +364,11 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
         <a class="more" href="https://pf.kakao.com/_FKgnj/113766635" target="_blank" rel="noopener">돌상 상세 사진 보기</a>
       </article>
       <article class="menu-item">
-        <div class="photo-slot">환갑·칠순·팔순상 사진 자리</div>
         <h4>환갑 · 칠순 · 팔순상</h4>
+        <div class="pair">
+          <figure><a href="images/menu-hwangap-bonsai-full.jpg" target="_blank" rel="noopener"><img src="images/menu-hwangap-bonsai.jpg" alt="고급 생화 분재로 차린 환갑상" width="720" height="480" loading="lazy"></a><figcaption>고급 생화 분재</figcaption></figure>
+          <figure><a href="images/menu-hwangap-jar-full.jpg" target="_blank" rel="noopener"><img src="images/menu-hwangap-jar.jpg" alt="달항아리 프리미엄 조화로 차린 환갑상" width="720" height="480" loading="lazy"></a><figcaption>달항아리 프리미엄 조화</figcaption></figure>
+        </div>
         <p class="lead">부모님 잔칫날, 온 가족이 한 상 앞에 모여 사진을 남기세요. 성인 다섯 분까지 보정해 드려요.</p>
         <div class="opt">
           <div><span>고급 생화 분재</span><span><s>40만</s><b>32만원</b></span></div>
