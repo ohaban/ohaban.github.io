@@ -645,6 +645,7 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
         <small>캐시백과 커피 쿠폰은 추천 친구의 촬영이 끝난 뒤 건수를 정산해 드립니다.</small>
       </div>
     <dl class="recap" id="recap"></dl>
+    <div class="btn-row"><button type="button" class="btn-line" id="againBtn">고쳐서 다시 신청하기</button></div>
     <p class="preview-note" id="previewNote" hidden>미리보기 화면이라 실제로 접수되지는 않았습니다.</p>
   </section>
   </div>
@@ -797,9 +798,9 @@ function goodBook(b) {
     && Number.isFinite(b.agree) && n(b.deposit.visit) && n(b.deposit.outing)
     && b.promos.every(p => day(p.from) && day(p.to) && n(p.outing) && n(p.outingPhoto));
 }
-async function loadPrices() {
+async function loadPrices(again) {
   const root = document.documentElement, done = () => root.classList.remove("pricing");
-  root.classList.add("pricing"); setTimeout(done, 2500);   // 늦어지면 예비 가격부터 보여 준다
+  if (!again) { root.classList.add("pricing"); setTimeout(done, 2500); }   // 늦어지면 예비 가격부터 보여 준다
   try {
     const res = await fetch(PRICE_URL, { cache: "no-store" });
     const book = res.ok ? plain({ mapValue: await res.json() }) : null;
@@ -808,11 +809,26 @@ async function loadPrices() {
   done();
 }
 
+// 열어 둔 화면으로 돌아왔을 때: 할인 기간이 끝났거나 앱에서 가격이 바뀌었을 수 있다
+function refresh() { showPrices(); applyMode(); loadPrices(true); }
+
 const REFUND = {
   visit: "행사일 30일 전까지는 예약금 전액 환불, 그 이후에는 환불되지 않습니다. 행사 전날과 당일에는 취소할 수 없으며, 질병이나 감염병으로 인한 날짜 변경은 1회 가능합니다.",
   outing: "예약금 입금 후 1개월 이내 취소 시 전액 환불, 그 이후에는 취소할 수 없습니다. 질병이나 감염병으로 인한 날짜 변경은 1회 가능합니다."
 };
 const people = { adults: 2, kids: 1 };
+// 인원은 입력 칸이 아니라서 뒤로 가기나 새로고침 때 브라우저가 되살려 주지 않는다. 직접 적어 두었다가 되살린다
+const PEOPLE_KEY = "ohaban-people";
+function savePeople() { try { sessionStorage.setItem(PEOPLE_KEY, JSON.stringify(people)); } catch (e) { /* 저장을 막은 브라우저 */ } }
+function restorePeople() {
+  try {
+    const nav = performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "navigate") { sessionStorage.removeItem(PEOPLE_KEY); return; }   // 새로 연 신청서는 처음 값부터
+    const old = JSON.parse(sessionStorage.getItem(PEOPLE_KEY) || "null");
+    if (old) ["adults", "kids"].forEach(k => { if (Number.isInteger(old[k])) people[k] = old[k]; });
+  } catch (e) { /* 처음 값으로 */ }
+  ["adults", "kids"].forEach(k => { $("#" + k).textContent = people[k]; });
+}
 
 function mode() { return checked("mode") || "visit"; }
 function isParents() { return mode() === "visit" && PARENTS.includes(checked("table")); }
@@ -864,8 +880,10 @@ function priceLines() {
   if (known === true) twinLines().forEach(([label, price]) => { list += price; sale += price; rows.push([label, "+" + won(price), price]); });
   return { rows, list, sale, known, promo, deposit: BOOK.deposit[m] };
 }
+const totalOf = p => p.known === true ? p.sale - (p.promo ? BOOK.agree : 0) : null;
+let shownTotal = null;   // 지금 화면에 보이는 합계
 function update() {
-  const p = priceLines(), box = $("#lines"); box.innerHTML = "";
+  const p = priceLines(), box = $("#lines"); box.innerHTML = ""; shownTotal = totalOf(p);
   const add = (a, b, cls) => { const d = document.createElement("div"); if (cls) d.className = cls;
     const s1 = document.createElement("span"); s1.textContent = a; const s2 = document.createElement("span"); s2.textContent = b;
     d.append(s1, s2); box.append(d); };
@@ -886,6 +904,7 @@ function update() {
 }
 
 /* validation */
+const lastDay = () => { const t = seoulToday(); return `${+t.slice(0, 4) + 2}${t.slice(4)}`; };   // 2년 뒤까지
 // 자동 입력된 "+82 10-1234-5678"은 "010-1234-5678"로 바꾼다. 그 밖의 번호는 적은 그대로
 function phoneText() {
   const raw = $("#phone").value.trim(), n = raw.replace(/\D/g, "").replace(/^00(?=82)/, "");
@@ -895,10 +914,10 @@ function phoneText() {
 function required() {
   const m = mode(), r = [
     ["f-flower", () => checked("flower")], ["f-screen", () => checked("screen")],
-    ["f-date", () => $("#date").value >= seoulToday()], ["f-honoree", () => isParents() || $("#honoree").value.trim()],
+    ["f-date", () => /^\d{4}-/.test($("#date").value) && $("#date").value >= seoulToday() && $("#date").value <= lastDay()], ["f-honoree", () => isParents() || $("#honoree").value.trim()],
     ["f-gender", () => isParents() || checkedAll("gender").length > 0], ["f-name", () => $("#name").value.trim()],
-    ["f-phone", () => /^01\d{8,9}$/.test(phoneText().replace(/\D/g, ""))],
-    ["f-email", () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("#email").value.trim())],
+    ["f-phone", () => /^(010\d{8}|01[16789]\d{7,8})$/.test(phoneText().replace(/\D/g, ""))],
+    ["f-email", () => /^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/.test($("#email").value.trim())],
     ["f-receipt", () => $("#receipt").value.trim()], ["f-promo", () => checked("promo")],
     ["f-agree1", () => $("#agree1").checked], ["f-agree2", () => $("#agree2").checked]
   ];
@@ -907,11 +926,11 @@ function required() {
   return r;
 }
 function validate() {
-  let first = null;
   document.querySelectorAll(".field.invalid").forEach(f => f.classList.remove("invalid"));
-  $("#dateErr").textContent = $("#date").value ? "이미 지난 날짜예요. 날짜를 다시 골라 주세요." : "행사 날짜를 골라 주세요.";
-  required().forEach(([id, ok]) => { if (!ok()) { const f = document.getElementById(id); f.classList.add("invalid"); first = first || f; } });
-  return first;
+  const day = $("#date").value;
+  $("#dateErr").textContent = !day ? "행사 날짜를 골라 주세요." : day < seoulToday() ? "이미 지난 날짜예요. 날짜를 다시 골라 주세요." : "연도가 맞는지 확인해 주세요.";
+  required().forEach(([id, ok]) => { if (!ok()) { const f = document.getElementById(id); f.classList.add("invalid"); } });
+  return document.querySelector(".field.invalid");   // 화면에서 가장 위에 있는 곳
 }
 
 function collect() {
@@ -920,7 +939,8 @@ function collect() {
     mode: m, name: $("#name").value.trim(), phone: phoneText(), date: $("#date").value,
     flower: checked("flower"), screen: checked("screen"), honoree: p ? "부모님 잔치" : $("#honoree").value.trim(), gender: p ? ["부모님 잔치 시 체크"] : checkedAll("gender"), twin: checkedAll("twin"),
     people: `어른 ${people.adults}명, 아이 ${people.kids}명`, receipt: $("#receipt").value.trim(), email: $("#email").value.trim(),
-    promo: checked("promo"), parents: p
+    promo: checked("promo"), parents: p,
+    price: priceLines(), total: totalOf(priceLines())   // 접수 화면은 보낸 순간의 금액을 쓴다
   };
   if (m === "visit") { data.table = checked("table"); data.time = checked("vtime"); }
   else { data.otable = checked("otable"); data.time = $("#otime").value; data.place = $("#place").value.trim(); data.photo = checked("photo"); }
@@ -946,10 +966,9 @@ function toParams(d) {
 }
 
 function showDone(d, preview) {
-  const p = priceLines();
+  const p = d.price, total = d.total;
   $("#doneDeposit").textContent = won(p.deposit);
   if (p.known === true) {
-    const total = p.sale - (p.promo ? BOOK.agree : 0);
     $("#doneTotal").textContent = won(total); $("#doneBalance").textContent = won(total - p.deposit);
     $("#doneTotalLabel").textContent = p.list > p.sale || p.promo ? "합계 (할인 적용)" : "합계";
     $("#paySum").hidden = false;
@@ -960,7 +979,7 @@ function showDone(d, preview) {
   const rc = $("#recap"); rc.innerHTML = "";
   const rows = [["예약 방식", d.mode === "visit" ? "스튜디오 방문" : "출장 상차림"],
     ["상차림", d.mode === "visit" ? d.table : (d.photo === "촬영 추가" ? `출장 ${d.otable} + 촬영` : `출장 ${d.otable}`)],
-    ["날짜", d.date.replaceAll("-", ". ")], ["시간", d.time.split(" ")[0]], ["꽃 · 병풍", `${d.flower} · ${d.screen}`],
+    ["날짜", d.date.replace(/-/g, ". ")], ["시간", d.time.split(" ")[0]], ["꽃 · 병풍", `${d.flower} · ${d.screen}`],
     ...(d.parents ? [] : [["아기", `${d.honoree} (${d.gender.join(", ")})`]]),
     ...(d.twin.length ? [["쌍둥이 한복", d.twin.map(t => t.split(" +")[0]).join(", ")]] : []),
     ["인원", d.people], ["예약자", `${d.name} · ${d.phone}`]];
@@ -968,7 +987,7 @@ function showDone(d, preview) {
   rows.forEach(([a, b]) => { const w = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
     dt.textContent = a; dd.textContent = b; w.append(dt, dd); rc.append(w); });
   // 첫 줄은 메모 앱 주문과 맞춰 보기 쉽게 날짜, 시간, 성함, 상차림 순서
-  kakaoText = [`[오하반 예약 신청] ${d.date.replaceAll("-", ". ")} ${d.time.split(" ")[0]} ${d.name} ${d.mode === "visit" ? d.table : `출장 ${d.otable}`}`, ...rows.map(([a, b]) => `${a}: ${b}`)].join("\n");
+  kakaoText = [`[오하반 예약 신청] ${d.date.replace(/-/g, ". ")} ${d.time.split(" ")[0]} ${d.name} ${d.mode === "visit" ? d.table : `출장 ${d.otable}`}`, ...rows.map(([a, b]) => `${a}: ${b}`)].join("\n");
   $("#kakaoNote").hidden = true;
   $("#previewNote").hidden = !preview;
   $("#formView").hidden = true; $("#doneView").hidden = false; window.scrollTo(0, 0);
@@ -976,20 +995,34 @@ function showDone(d, preview) {
 
 $("#bk").addEventListener("submit", async ev => {
   ev.preventDefault();
+  if ($("#submitBtn").disabled) return;   // 보내는 중
   const err = $("#formErr"); err.hidden = true;
   const bad = validate();
   if (bad) { err.textContent = "확인이 필요한 항목이 있어요. 빨간색으로 표시된 곳을 확인해 주세요."; err.hidden = false; bad.scrollIntoView({ block: "center" }); return; }
+  const seen = shownTotal; showPrices(); applyMode();
+  if (seen !== shownTotal) { err.textContent = "그사이 가격이 바뀌었어요. 예상 금액을 확인하고 다시 눌러 주세요."; err.hidden = false; return; }
   const d = collect();
   if (!connected(d.mode) || !LIVE) { showDone(d, true); return; }
   const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "보내는 중…";
-  try {
-    await fetch(`https://docs.google.com/forms/d/e/${FORMS[d.mode].id}/formResponse`, { method: "POST", mode: "no-cors", body: toParams(d) });
-    showDone(d, false);
-  } catch (e) {
-    err.textContent = "신청서를 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 계속 안 되면 카카오톡 채널로 문의해 주세요.";
-    err.hidden = false;
-  } finally { btn.disabled = false; btn.textContent = "예약 신청하기"; }
+  const result = await send(d);
+  btn.disabled = false; btn.textContent = "예약 신청하기";
+  if (result === "sent") { showDone(d, false); return; }
+  if (result === "slow") {
+    // 대답만 못 받았을 뿐 이미 접수됐을 수도 있다
+    const a = document.createElement("a"); a.href = SHOP.kakao; a.target = "_blank"; a.rel = "noopener"; a.textContent = "카카오톡 채널 열기";
+    err.replaceChildren("신청이 접수됐는지 확인하지 못했어요. 이미 접수됐을 수 있으니, 다시 누르기 전에 카카오톡으로 물어봐 주세요. ", a);
+  } else err.textContent = "신청서를 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 계속 안 되면 카카오톡 채널로 문의해 주세요.";
+  err.hidden = false;
 });
+// "sent" 보냄 · "slow" 20초 동안 대답 없음 · "failed" 못 보냄
+function send(d) {
+  return new Promise(done => {
+    const stop = window.AbortController ? new AbortController() : null;
+    const timer = setTimeout(() => { done("slow"); if (stop) stop.abort(); }, 20000);
+    fetch(`https://docs.google.com/forms/d/e/${FORMS[d.mode].id}/formResponse`, { method: "POST", mode: "no-cors", body: toParams(d), ...(stop ? { signal: stop.signal } : {}) })
+      .then(() => done("sent"), () => done("failed")).then(() => clearTimeout(timer));
+  });
+}
 
 // 구글폼은 신청을 거절해도 알려 주지 않는다. 카카오톡으로도 신청 내용을 받아 두면 빠진 신청을 알아챌 수 있다.
 let kakaoText = "";
@@ -997,6 +1030,12 @@ $("#kakaoBtn").addEventListener("click", () => {
   const say = t => { const n = $("#kakaoNote"); n.textContent = t; n.hidden = false; };
   const bad = () => say("신청 내용을 복사하지 못했어요. 채팅창에 성함과 행사 날짜를 적어 보내 주세요.");
   try { navigator.clipboard.writeText(kakaoText).then(() => say("신청 내용을 복사했어요. 채팅창에 붙여 넣어 보내 주세요."), bad); } catch (e) { bad(); }
+});
+
+// 적은 것은 그대로 두고 동의만 다시 받는다. 모르고 두 번 보내는 일을 막는다
+$("#againBtn").addEventListener("click", () => {
+  $("#agree1").checked = $("#agree2").checked = false;
+  $("#doneView").hidden = true; $("#formView").hidden = false; refresh(); window.scrollTo(0, 0);
 });
 
 $("#copyBtn").addEventListener("click", () => {
@@ -1009,7 +1048,7 @@ function selectAcct() { const r = document.createRange(); r.selectNodeContents($
 document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.step, d = Number(b.dataset.d);
   people[k] = Math.max(k === "adults" ? 1 : 0, Math.min(40, people[k] + d));
-  $("#" + k).textContent = people[k];
+  $("#" + k).textContent = people[k]; savePeople();
 }));
 document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", applyMode));
 document.querySelectorAll('input[name="table"], input[name="otable"]').forEach(r => r.addEventListener("change", () => { applyHonoree(); update(); }));
@@ -1075,8 +1114,11 @@ function startMap() {
 
 (function init() {
   route();
-  $("#date").min = seoulToday();
+  $("#date").min = seoulToday(); $("#date").max = lastDay();
   showPrices(); applyMode(); loadPrices();
+  // 뒤로 가기로 돌아오면 브라우저가 고른 것을 되살린 뒤에 화면을 다시 맞춘다
+  window.addEventListener("pageshow", e => { if (!e.persisted) restorePeople(); refresh(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 })();
 </script>
 
