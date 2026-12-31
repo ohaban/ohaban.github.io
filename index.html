@@ -157,6 +157,13 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); 
 .pay .acct code { font-family: inherit; font-weight: 600; user-select: all; }
 .btn-line { min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
 .btn-line:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.privacy { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font-size: 13.5px; color: var(--muted); }
+.privacy summary { min-height: 44px; padding: 11px 14px; color: var(--ink); font-weight: 600; cursor: pointer; }
+.privacy summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.privacy dl { margin: 0; padding: 0 14px 14px; display: grid; gap: 10px; }
+.privacy dt { color: var(--ink); font-weight: 600; }
+.privacy dd { margin: 0; }
+.privacy mark { background: #ffe38a; color: #4a3500; }
 .kakao { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--r); background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; }
 .kakao:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .recap { font-size: 14px; display: grid; gap: 4px; }
@@ -482,7 +489,7 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
         <div class="field" id="f-date">
           <label class="label" for="date">행사 날짜</label>
           <input type="date" id="date">
-          <span class="err">행사 날짜를 골라 주세요.</span>
+          <span class="err" id="dateErr">행사 날짜를 골라 주세요.</span>
         </div>
         <div class="field" id="f-vtime" data-only="visit">
           <span class="label">시간</span>
@@ -561,6 +568,17 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
           <input type="text" id="receipt" inputmode="numeric" placeholder="휴대폰 번호 또는 사업자번호">
           <span class="err">현금영수증 번호를 적어 주세요. 필요 없으시면 "미발급"이라고 적어 주세요.</span>
         </div>
+        <!-- 노란 표시(mark)는 대표님 확인 전. 다 채우기 전에는 main에 올리지 않는다 -->
+        <details class="privacy" id="privacy">
+          <summary>개인정보 안내</summary>
+          <dl>
+            <div><dt>받는 정보</dt><dd>예약자 성함, 연락처, 이메일, 현금영수증 번호, 아기 이름과 성별, 행사 날짜·시간·인원<span data-only="outing" hidden>, 잔치 장소 이름과 주소</span></dd></div>
+            <div><dt>쓰는 곳</dt><dd>예약 확인과 연락, 상차림과 촬영 준비, 사진 원본 전달, 현금영수증 발급</dd></div>
+            <div><dt>보관하는 곳</dt><dd>신청 내용은 구글의 설문·메일·달력과 오하반 예약 관리 앱에 저장됩니다.</dd></div>
+            <div><dt>보관 기간</dt><dd><mark>확인 필요: 촬영 후 언제 지우는지</mark></dd></div>
+            <div><dt>보기·고치기·지우기 요청</dt><dd>카카오톡 채널 @오하반으로 말씀해 주세요. <mark>확인 필요: 담당자 성함과 연락처</mark></dd></div>
+          </dl>
+        </details>
       </fieldset>
 
       <fieldset class="step">
@@ -605,7 +623,7 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
     </div>
     <ol class="flow">
       <li><span class="n">1</span><div><b>예약금 입금</b><span>신청자 성함으로 입금해 주세요.</span></div></li>
-      <li><span class="n">2</span><div><b>카카오톡 채널로 알려주기</b><span>입금하셨다고 메시지를 남겨주시면 빠르게 확인합니다.</span></div></li>
+      <li><span class="n">2</span><div><b>카카오톡 채널로 알려주기</b><span>아래 버튼을 누르면 신청 내용이 복사돼요. 채팅창에 붙여 넣어 보내 주세요. 신청서가 잘 들어왔는지도 함께 확인해 드립니다.</span></div></li>
       <li><span class="n">3</span><div><b>예약 확정 연락</b><span>입금이 확인되면 오하반에서 확정 안내를 드립니다.</span></div></li>
     </ol>
     <div class="pay">
@@ -618,6 +636,7 @@ footer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2
       </div>
     </div>
     <a class="kakao" id="kakaoBtn" href="#" target="_blank" rel="noopener">카카오톡 채널로 입금 알리기</a>
+    <p class="hint" id="kakaoNote" role="status" hidden></p>
     <div class="event">
         <p class="event-tag">예약 고객님 한정</p>
         <h4>친구 추천 이벤트</h4>
@@ -866,12 +885,18 @@ function update() {
 }
 
 /* validation */
+// 자동 입력된 "+82 10-1234-5678"은 "010-1234-5678"로 바꾼다. 그 밖의 번호는 적은 그대로
+function phoneText() {
+  const raw = $("#phone").value.trim(), n = raw.replace(/\D/g, "").replace(/^00(?=82)/, "");
+  if (!/^820?1\d{8,9}$/.test(n)) return raw;
+  return n.replace(/^820?/, "0").replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
+}
 function required() {
   const m = mode(), r = [
     ["f-flower", () => checked("flower")], ["f-screen", () => checked("screen")],
-    ["f-date", () => $("#date").value], ["f-honoree", () => isParents() || $("#honoree").value.trim()],
+    ["f-date", () => $("#date").value >= seoulToday()], ["f-honoree", () => isParents() || $("#honoree").value.trim()],
     ["f-gender", () => isParents() || checkedAll("gender").length > 0], ["f-name", () => $("#name").value.trim()],
-    ["f-phone", () => /^01\d{8,9}$/.test($("#phone").value.replace(/\D/g, ""))],
+    ["f-phone", () => /^01\d{8,9}$/.test(phoneText().replace(/\D/g, ""))],
     ["f-email", () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("#email").value.trim())],
     ["f-receipt", () => $("#receipt").value.trim()], ["f-promo", () => checked("promo")],
     ["f-agree1", () => $("#agree1").checked], ["f-agree2", () => $("#agree2").checked]
@@ -883,6 +908,7 @@ function required() {
 function validate() {
   let first = null;
   document.querySelectorAll(".field.invalid").forEach(f => f.classList.remove("invalid"));
+  $("#dateErr").textContent = $("#date").value ? "이미 지난 날짜예요. 날짜를 다시 골라 주세요." : "행사 날짜를 골라 주세요.";
   required().forEach(([id, ok]) => { if (!ok()) { const f = document.getElementById(id); f.classList.add("invalid"); first = first || f; } });
   return first;
 }
@@ -890,7 +916,7 @@ function validate() {
 function collect() {
   const m = mode(), p = isParents();
   const data = {
-    mode: m, name: $("#name").value.trim(), phone: $("#phone").value.trim(), date: $("#date").value,
+    mode: m, name: $("#name").value.trim(), phone: phoneText(), date: $("#date").value,
     flower: checked("flower"), screen: checked("screen"), honoree: p ? "부모님 잔치" : $("#honoree").value.trim(), gender: p ? ["부모님 잔치 시 체크"] : checkedAll("gender"), twin: checkedAll("twin"),
     people: `어른 ${people.adults}명, 아이 ${people.kids}명`, receipt: $("#receipt").value.trim(), email: $("#email").value.trim(),
     promo: checked("promo"), parents: p
@@ -940,6 +966,8 @@ function showDone(d, preview) {
   if (d.place) rows.splice(4, 0, ["장소", d.place]);
   rows.forEach(([a, b]) => { const w = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
     dt.textContent = a; dd.textContent = b; w.append(dt, dd); rc.append(w); });
+  kakaoText = ["[오하반 예약 신청]", ...rows.map(([a, b]) => `${a}: ${b}`)].join("\n");
+  $("#kakaoNote").hidden = true;
   $("#previewNote").hidden = !preview;
   $("#formView").hidden = true; $("#doneView").hidden = false; window.scrollTo(0, 0);
 }
@@ -948,7 +976,7 @@ $("#bk").addEventListener("submit", async ev => {
   ev.preventDefault();
   const err = $("#formErr"); err.hidden = true;
   const bad = validate();
-  if (bad) { err.textContent = "빠진 항목이 있어요. 빨간색으로 표시된 곳을 확인해 주세요."; err.hidden = false; bad.scrollIntoView({ block: "center" }); return; }
+  if (bad) { err.textContent = "확인이 필요한 항목이 있어요. 빨간색으로 표시된 곳을 확인해 주세요."; err.hidden = false; bad.scrollIntoView({ block: "center" }); return; }
   const d = collect();
   if (!connected(d.mode) || !LIVE) { showDone(d, true); return; }
   const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "보내는 중…";
@@ -959,6 +987,14 @@ $("#bk").addEventListener("submit", async ev => {
     err.textContent = "신청서를 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 계속 안 되면 카카오톡 채널로 문의해 주세요.";
     err.hidden = false;
   } finally { btn.disabled = false; btn.textContent = "예약 신청하기"; }
+});
+
+// 구글폼은 신청을 거절해도 알려 주지 않는다. 카카오톡으로도 신청 내용을 받아 두면 빠진 신청을 알아챌 수 있다.
+let kakaoText = "";
+$("#kakaoBtn").addEventListener("click", () => {
+  const say = t => { const n = $("#kakaoNote"); n.textContent = t; n.hidden = false; };
+  const bad = () => say("신청 내용을 복사하지 못했어요. 채팅창에 성함과 행사 날짜를 적어 보내 주세요.");
+  try { navigator.clipboard.writeText(kakaoText).then(() => say("신청 내용을 복사했어요. 채팅창에 붙여 넣어 보내 주세요."), bad); } catch (e) { bad(); }
 });
 
 $("#copyBtn").addEventListener("click", () => {
@@ -1037,7 +1073,7 @@ function startMap() {
 
 (function init() {
   route();
-  const t = new Date(); $("#date").min = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+  $("#date").min = seoulToday();
   showPrices(); applyMode(); loadPrices();
 })();
 </script>
