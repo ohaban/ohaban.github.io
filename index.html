@@ -966,7 +966,8 @@ function showDone(d, preview) {
   if (d.place) rows.splice(4, 0, ["장소", d.place]);
   rows.forEach(([a, b]) => { const w = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
     dt.textContent = a; dd.textContent = b; w.append(dt, dd); rc.append(w); });
-  kakaoText = ["[오하반 예약 신청]", ...rows.map(([a, b]) => `${a}: ${b}`)].join("\n");
+  // 첫 줄은 메모 앱 주문과 맞춰 보기 쉽게 날짜, 시간, 성함, 상차림 순서
+  kakaoText = [`[오하반 예약 신청] ${d.date.replaceAll("-", ". ")} ${d.time.split(" ")[0]} ${d.name} ${d.mode === "visit" ? d.table : `출장 ${d.otable}`}`, ...rows.map(([a, b]) => `${a}: ${b}`)].join("\n");
   $("#kakaoNote").hidden = true;
   $("#previewNote").hidden = !preview;
   $("#formView").hidden = true; $("#doneView").hidden = false; window.scrollTo(0, 0);
